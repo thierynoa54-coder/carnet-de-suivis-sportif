@@ -446,6 +446,120 @@ const SEED_DATA = {
   ],
 
   programs: {
+    // ===== Programme prépa physique 8 semaines (déc. 2026) — extensif / intensif / explosif + technique =====
+    // Variantes « Doigt » : à utiliser tant que le doigt luxé n'a pas reçu le feu vert du médecin.
+    p8_mob: {
+      name: "Mobilité du matin — 15 min", met: 2.5,
+      subtitle: "Chaque matin — amplitude active transférable au combat",
+      location: "Maison",
+      duration: "15 min",
+      warmup: null,
+      note: "Lent, sans douleur, en expirant vers l'amplitude. Version express 8 min : CARs hanches/épaules, 90/90, fente + rotation, open book, squat profond, sit-out.",
+      exercises: [
+        { id:"p8m_1", category:"Bloc 1 — Réveil articulaire (3 min)", m:["cou"], name:"CARs cou", desc:"Menton rentré, grand cercle lent, sans forcer en arrière.", sets:"3 cercles/sens", rest:"—", video:"https://www.youtube.com/watch?v=J3tkQ4pk_Sc" },
+        { id:"p8m_2", category:"Bloc 1 — Réveil articulaire (3 min)", m:["epaules"], name:"CARs épaules", desc:"Debout, poing serré (main saine), gainage fort : seule l'épaule bouge.", sets:"3 cercles/sens/bras", rest:"—", video:"https://www.youtube.com/watch?v=CLWFwun1BfQ" },
+        { id:"p8m_3", category:"Bloc 1 — Réveil articulaire (3 min)", m:["fessiers","jambes"], name:"CARs hanches", desc:"Main au mur, genou monte, s'ouvre sur le côté, passe derrière ; bassin fixe.", sets:"3 cercles/sens/jambe", rest:"—", video:"https://www.youtube.com/watch?v=fpaRvXW9Ix8" },
+        { id:"p8m_4", category:"Bloc 1 — Réveil articulaire (3 min)", m:["mollets","avant_bras"], name:"CARs chevilles et poignets", desc:"Lent, toute l'amplitude. Doigt : poignet sans serrer le poing.", sets:"5 cercles/sens", rest:"—", video:"https://www.youtube.com/watch?v=pRPYsn8no8Q" },
+        { id:"p8m_5", category:"Bloc 2 — Hanches (4 min 30)", m:["fessiers","jambes"], name:"90/90 switches", desc:"Bascule les deux genoux ensemble, buste droit. Mains au sol au début, puis sans les mains.", sets:"10 transitions", rest:"—", video:"https://www.youtube.com/watch?v=HUZimFZJZWU" },
+        { id:"p8m_6", category:"Bloc 2 — Hanches (4 min 30)", m:["fessiers"], name:"90/90 lift-offs", desc:"En 90/90, décolle le pied de la jambe arrière sans bouger le buste, 2 s en haut.", sets:"5/côté", rest:"—", video:"https://www.youtube.com/watch?v=pBF8iluGZKQ" },
+        { id:"p8m_7", category:"Bloc 2 — Hanches (4 min 30)", m:["jambes","fessiers","dos"], name:"Fente basse + rotation", desc:"Genou arrière au sol, serre le fessier arrière, coude vers la cheville puis bras au plafond.", sets:"5/côté", rest:"—", video:"https://www.youtube.com/watch?v=Ma2Mpin0Uow" },
+        { id:"p8m_8", category:"Bloc 2 — Hanches (4 min 30)", m:["jambes","fessiers"], name:"Squat cosaque", desc:"Jambe tendue orteils au plafond, talon de la jambe pliée au sol, poitrine haute.", sets:"6/côté", rest:"—", video:"https://www.youtube.com/watch?v=d4IPCXI8GQc" },
+        { id:"p8m_9", category:"Bloc 3 — Colonne & épaules (3 min 30)", m:["dos"], name:"Chat-vache segmentaire", desc:"À quatre pattes, vertèbre par vertèbre. Doigt : appui sur le poing fermé ou l'avant-bras si l'appui à plat fait mal.", sets:"6 lents", rest:"—", video:"https://www.youtube.com/watch?v=xtj4dmVtP8I" },
+        { id:"p8m_10", category:"Bloc 3 — Colonne & épaules (3 min 30)", m:["dos","epaules"], name:"Open book", desc:"Couché sur le côté, genoux à 90° collés au sol, ouvre le bras du dessus en expirant.", sets:"6/côté", rest:"—", video:"https://www.youtube.com/watch?v=rDviWORCWEw" },
+        { id:"p8m_11", category:"Bloc 3 — Colonne & épaules (3 min 30)", m:["fessiers","dos"], name:"Pont (fessier → complet)", desc:"Débutant : pont fessier. À l'aise : pont complet sur mains et pieds (pas tant que le doigt est blessé).", sets:"8 reps, 2 s en haut", rest:"—", video:"https://www.youtube.com/watch?v=MD_-0I7LIiQ" },
+        { id:"p8m_12", category:"Bloc 3 — Colonne & épaules (3 min 30)", m:["epaules"], name:"Rotation interne d'épaule", desc:"Couché sur le côté, coude à 90° devant toi, descends l'avant-bras vers le sol, sans douleur.", sets:"8 lentes/côté", rest:"—", video:"https://www.youtube.com/watch?v=N3AY7Un-YIc" },
+        { id:"p8m_13", category:"Bloc 4 — Intégration combat (4 min)", m:["jambes","fessiers"], name:"Squat profond actif", desc:"Talons au sol, coudes poussent les genoux, bascule gauche-droite.", sets:"45 s", rest:"—", video:"https://www.youtube.com/watch?v=hNFa4Nemkfw" },
+        { id:"p8m_14", category:"Bloc 4 — Intégration combat (4 min)", m:["fessiers","abdos"], name:"Sit-out", desc:"À quatre pattes genoux décollés, passe une jambe sous l'autre en pivotant. Doigt : appui sur le poing ou à plat sans charger le doigt.", sets:"6/côté", rest:"—", video:"https://www.youtube.com/watch?v=jnXNc7j9ZnU" },
+        { id:"p8m_15", category:"Bloc 4 — Intégration combat (4 min)", m:["jambes","fessiers"], name:"Relevé technique", desc:"Assis, une main et un pied en appui, chasse la jambe libre derrière toi, garde haute.", sets:"4/côté", rest:"—", video:"https://www.youtube.com/watch?v=Ggnz7_9uQkY" },
+        { id:"p8m_16", category:"Bloc 4 — Intégration combat (4 min)", m:["fessiers","jambes"], name:"Balancés de jambe (avant + latéral)", desc:"Main au mur, amplitude croissante, buste fixe.", sets:"10/sens/jambe", rest:"—", video:"https://www.youtube.com/watch?v=UN9j_8l3keM" }
+      ]
+    },
+    p8_ext: {
+      name: "Prépa 8 sem — A · Extensive", met: 6,
+      subtitle: "Endurance musculaire + cardio de fond — effort 5-6/10",
+      location: "Maison",
+      duration: "60 min",
+      warmup: "10 min : 3 min corde à sauter ou shadow léger (main blessée ouverte) · 4 min mobilité (CARs, 90/90, fente + rotation) · 3 min activation (10 squats, 5 fentes arrière/côté, 10 montées de genoux, 5 sauts).",
+      cooldown: "5 min : marche + respiration lente par le nez.",
+      note: "Circuit : enchaîne les 7 exercices, 2 min de pause entre les tours. Semaines 1-2 : 2 tours · semaines 3-8 : 3 tours (2 en semaine 8). RIR 3-4, jamais à l'échec. Courbatures ≥ 5/10 à 48 h → retire 1 série la séance suivante.",
+      exercises: [
+        { id:"p8a_1", category:"Circuit (2-3 tours)", m:["jambes","fessiers"], name:"Squat goblet médecine-ball", desc:"Ballon de 5 kg serré contre la poitrine, bras croisés, descente contrôlée.", sets:"15 reps", rest:"enchaîner" },
+        { id:"p8a_2", category:"Circuit (2-3 tours)", m:["poitrine","bras","epaules"], name:"Pompes", desc:"Corps gainé, poitrine au sol. Doigt : planche sur les avant-bras 30 s.", sets:"8-12 reps", rest:"enchaîner" },
+        { id:"p8a_3", category:"Circuit (2-3 tours)", m:["fessiers","jambes"], name:"Pont fessier unilatéral", desc:"Pousse dans le talon, 1 s en haut.", sets:"10/côté", rest:"enchaîner", video:"https://www.youtube.com/watch?v=MD_-0I7LIiQ" },
+        { id:"p8a_4", category:"Circuit (2-3 tours)", m:["dos","bras"], name:"Rowing haltère unilatéral", desc:"Genou et main sur le banc, coude vers la hanche. Doigt : main saine seulement ; côté blessé Y-T-W à plat ventre sans charge, 8 reps.", sets:"12/côté", rest:"enchaîner" },
+        { id:"p8a_5", category:"Circuit (2-3 tours)", m:["jambes","fessiers"], name:"Fentes arrière alternées", desc:"Genou arrière frôle le sol, buste droit.", sets:"8/côté", rest:"enchaîner" },
+        { id:"p8a_6", category:"Circuit (2-3 tours)", m:["abdos"], name:"Dead bug", desc:"Bas du dos collé au sol, expire en tendant bras et jambe opposés.", sets:"8/côté", rest:"enchaîner" },
+        { id:"p8a_7", category:"Circuit (2-3 tours)", m:["abdos","epaules"], name:"Planche latérale", desc:"Sur l'avant-bras, bassin haut.", sets:"20-30 s/côté", rest:"2 min (fin de tour)" },
+        { id:"p8a_8", category:"Cardio aérobie", m:["jambes","abdos","epaules"], name:"Rounds au sac — fond", desc:"Intensité 6/10 en continu : déplacements, esquives, kicks et genoux. Doigt : jambes seulement ou shadow, la main blessée ne touche pas le sac. Semaines 5-8 : 5 rounds.", sets:"4 x 3 min", rest:"1 min marche" }
+      ]
+    },
+    p8_int: {
+      name: "Prépa 8 sem — B · Intensive", met: 5,
+      subtitle: "Force + cardio anaérobie — effort 7-8/10",
+      location: "Maison",
+      duration: "60 min",
+      warmup: "10 min : 3 min corde à sauter ou shadow léger · 4 min mobilité · 3 min activation, puis 1-2 séries légères du premier exercice.",
+      cooldown: "4 min : marche + respiration lente.",
+      note: "Séries complètes avant de passer à l'exercice suivant. Semaines 1-2 : 2 séries RIR 4 · 3-4 : 3 séries RIR 3 · 5-6 : 3 séries RIR 2 + charge ou tempo · 7 : 4 séries squat/hip thrust · 8 : 2 séries RIR 3. Barre trop légère → descente 4 s + 2 s de pause en bas.",
+      finisher: "Intervalles à partir de la semaine 2 : 5-6 x 30 s à fond au sac (kicks et genoux tant que le doigt n'est pas guéri), 90 s de récup en marchant.",
+      exercises: [
+        { id:"p8b_1", m:["jambes","fessiers"], name:"Squat arrière barre", desc:"Barre sur les trapèzes, descente en 3 s, remontée franche. Doigt : main blessée posée à plat sans serrer ; si douleur, squat goblet médecine-ball 3 x 10.", sets:"3 x 6", rest:"2-3 min" },
+        { id:"p8b_2", m:["fessiers","jambes"], name:"Hip thrust barre", desc:"Haut du dos sur le banc, barre sur les hanches avec une serviette, 1 s de contraction en haut.", sets:"3 x 8", rest:"2-3 min" },
+        { id:"p8b_3", m:["poitrine","bras","epaules"], name:"Développé couché barre", desc:"Omoplates serrées, barre au bas des pectoraux. Doigt : développé haltère unilatéral main saine 3 x 8.", sets:"3 x 6", rest:"2-3 min" },
+        { id:"p8b_4", m:["dos","bras"], name:"Rowing haltère unilatéral (lourd)", desc:"Haltère le plus lourd possible, sans tourner le buste. Doigt : main saine seulement.", sets:"3 x 8/côté", rest:"2 min" },
+        { id:"p8b_5", m:["jambes","fessiers"], name:"Split squat bulgare", desc:"Pied arrière sur le banc, haltères en main. Doigt : un haltère dans la main saine, côté jambe arrière.", sets:"3 x 6/côté", rest:"2 min" },
+        { id:"p8b_6", m:["abdos","epaules"], name:"Rotation landmine", desc:"Bout de barre calé dans un coin (serviette), l'autre bout à deux mains bras tendus ; la rotation part des pieds et des hanches. Doigt : médecine-ball entre les paumes 3 x 8/côté, sinon planche latérale 3 x 30 s.", sets:"3 x 6/côté", rest:"90 s", video:"https://www.youtube.com/watch?v=Rn05oNsaoBI" }
+      ]
+    },
+    p8_exp: {
+      name: "Prépa 8 sem — C · Explosive", met: 7,
+      subtitle: "Puissance, pliométrie, rotation et frappe — vitesse maximale",
+      location: "Maison",
+      duration: "60 min",
+      warmup: "10 min : échauffement commun + 3 sauts progressifs.",
+      cooldown: "5 min : marche + respiration lente.",
+      note: "Récup complète : 60-90 s entre séries de sauts et lancers, 2 min en force-vitesse. Arrête la série dès que tu ralentis. Volume de sauts : ~35 appuis (S1-2), ~50 (S3-6), ~70 (S7).",
+      exercises: [
+        { id:"p8c_1", category:"Pliométrie", m:["jambes","mollets","fessiers"], name:"Squat sauté", desc:"Saute le plus haut possible, réception silencieuse genoux fléchis, 1 s immobile.", sets:"3 x 5", rest:"60-90 s" },
+        { id:"p8c_2", category:"Pliométrie", m:["jambes","fessiers"], name:"Saut en longueur sans élan", desc:"Bras qui lancent, réception stable, retour en marchant.", sets:"3 x 4", rest:"60-90 s" },
+        { id:"p8c_3", category:"Pliométrie", m:["jambes","fessiers","mollets"], name:"Bonds latéraux (skater)", desc:"Réception sur un pied, 1 s stable avant de repartir.", sets:"3 x 4/côté", rest:"60-90 s" },
+        { id:"p8c_4", category:"Rotation et frappe", m:["abdos","epaules","dos"], name:"Slam médecine-ball", desc:"Ballon au-dessus de la tête, frappe le sol de tout le corps, ne le rattrape pas. Doigt : kicks explosifs au sac 3 x 5/jambe.", sets:"3 x 6", rest:"60-90 s" },
+        { id:"p8c_5", category:"Rotation et frappe", m:["abdos","epaules","fessiers"], name:"Lancer rotatif type crochet", desc:"De profil, ballon à hauteur de hanche ; pousse du pied arrière, tourne hanches puis épaules et lâche. Dehors ou sur un matelas, sans rattraper. Doigt : rotations explosives à vide 3 x 6/côté.", sets:"3 x 4/côté", rest:"60-90 s", video:"https://www.youtube.com/watch?v=EZyk_Aw3V9Q" },
+        { id:"p8c_6", category:"Rotation et frappe", m:["poitrine","epaules","abdos"], name:"Lancer poussé type direct", desc:"En garde, ballon contre l'épaule arrière ; pivote le pied arrière, tourne la hanche et pousse le ballon comme un direct. Doigt : directs explosifs à vide, main ouverte, 3 x 6/côté.", sets:"3 x 4/côté", rest:"60-90 s", video:"https://www.youtube.com/watch?v=EXV9UhUMTiY" },
+        { id:"p8c_7", category:"Force-vitesse", m:["poitrine","bras","epaules"], name:"Pompes explosives", desc:"Mains qui décollent, réception bras souples. Doigt : développé haltère unilatéral rapide, main saine, 3 x 5.", sets:"3 x 5", rest:"2 min" },
+        { id:"p8c_8", category:"Force-vitesse", m:["fessiers","jambes"], name:"Hip thrust barre explosif", desc:"60 % de ta charge du jeudi, montée la plus rapide possible.", sets:"3 x 5", rest:"2 min" },
+        { id:"p8c_9", category:"Sprints", m:["jambes","fessiers","abdos"], name:"Kicks et genoux à fond au sac", desc:"Puissance maximale à chaque frappe, repos complet. Semaines 5-8 : 8 sprints.", sets:"5 x 8 s", rest:"50 s" }
+      ]
+    },
+    p8_tech: {
+      name: "Prépa 8 sem — D · Technique striking", met: 5,
+      subtitle: "Garde peek-a-boo, esquives, déplacements — 25 min, sans frappe lourde",
+      location: "Maison",
+      duration: "25 min",
+      warmup: "4 min : corde à sauter ou shadow léger.",
+      cooldown: "2 min : respiration lente, mains relâchées.",
+      note: "Matériel : une corde tendue à hauteur d'épaule (corde d'esquive) + miroir ou téléphone pour te filmer 1 fois/semaine. À chercher : mains qui descendent, menton qui se relève, esquives trop larges. Progression : S1-2 garde, slip, flexion lente · S3-4 weave et pivots · S5-6 esquive + contre · S7-8 numéros annoncés au hasard. Doigt : pas de sac, poing non serré, vitesse 50 %.",
+      exercises: [
+        { id:"p8d_1", m:["jambes","epaules"], name:"Garde peek-a-boo + déplacements", desc:"Poings contre les pommettes, coudes serrés devant les côtes, menton rentré, genoux fléchis. Pas glissés avant/arrière/latéraux puis pivots sur le pied avant.", sets:"4 min", rest:"—", video:"https://www.youtube.com/watch?v=FVnxjglPtdM" },
+        { id:"p8d_2", m:["jambes","abdos"], name:"Esquives à la corde (slip, flexion, weave)", desc:"Slip pour le direct, flexion des genoux, weave en U sous la corde. Avance le long de la corde en esquivant à chaque pas.", sets:"3 x 2 min", rest:"30 s", video:"https://www.youtube.com/watch?v=PK828zwgLX8" },
+        { id:"p8d_3", m:["epaules","abdos","jambes"], name:"Shadow peek-a-boo numéroté", desc:"Numéros de D'Amato : chaque numéro = un coup. Enchaîne esquive + coup (ex. slip à droite → crochet du bras avant).", sets:"3 x 2 min", rest:"30 s", video:"https://m.youtube.com/watch?v=U7h6fydG0e4" }
+      ]
+    },
+    p8_tests: {
+      name: "Prépa 8 sem — Tests (S0 et S8)", met: 6,
+      subtitle: "À faire avant la semaine 1 puis en semaine 8, dans les mêmes conditions",
+      location: "Maison",
+      duration: "45 min",
+      warmup: "Échauffement commun de 10 min, plus complet pour le Cooper.",
+      note: "Note le résultat dans la case Reps (cm, reps, m ou s). Poids et tour de taille : onglet Analyse + note de séance. Pompes : seulement quand le doigt le permet.",
+      exercises: [
+        { id:"p8t_1", m:["jambes","fessiers"], name:"Test — saut en longueur sans élan", desc:"Meilleur de 3 essais, en cm.", sets:"3 essais", rest:"1 min" },
+        { id:"p8t_2", m:["jambes","fessiers"], name:"Test — squat barre + 20 kg", desc:"Reps propres, arrêt 1 rep avant l'échec.", sets:"1 x max", rest:"3 min" },
+        { id:"p8t_3", m:["abdos"], name:"Test — planche sur les avant-bras", desc:"Temps maximal en bonne position, en secondes.", sets:"1 x max", rest:"3 min" },
+        { id:"p8t_4", m:["poitrine","bras"], name:"Test — pompes max", desc:"Maximum propre, dès que le doigt le permet.", sets:"1 x max", rest:"3 min" },
+        { id:"p8t_5", m:["jambes"], name:"Test de Cooper", desc:"Distance courue en 12 min, en mètres (Strava pour mesurer).", sets:"12 min", rest:"—" }
+      ]
+    },
     A: {
       name: "Programme A — Poids du corps", met: 6,
       subtitle: "Sans matériel — jours sans accès à la salle",
@@ -678,8 +792,8 @@ const SEED_DATA = {
   ]
 };
 
-const PROGRAM_ORDER = ["A","B","C1","C2","D","E","points_faibles","prep_tractions","prep_dips","cardio_flash","mobilite"];
-const MAIN_PROGRAM_ORDER = ["A","B","C1","C2","D","E","points_faibles"];
+const PROGRAM_ORDER = ["p8_ext","p8_int","p8_exp","p8_tech","p8_mob","p8_tests","A","B","C1","C2","D","E","points_faibles","prep_tractions","prep_dips","cardio_flash","mobilite"];
+const MAIN_PROGRAM_ORDER = ["p8_ext","p8_int","p8_exp","p8_tech","p8_mob","p8_tests","A","B","C1","C2","D","E","points_faibles"];
 const SUB_PROGRAM_KEYS = ["prep_tractions","prep_dips","cardio_flash","mobilite"];
 
 // Groupes musculaires suivis pour le suivi de régularité (section "Corps")
@@ -799,7 +913,7 @@ function loadState(){
       return parsed;
     }catch(e){ console.warn("Corrupted state, reseeding", e); }
   }
-  return {
+  const fresh = {
     profile: JSON.parse(JSON.stringify(SEED_DATA.profile)),
     methode: JSON.parse(JSON.stringify(SEED_DATA.methode)),
     weeklyPlan: JSON.parse(JSON.stringify(SEED_DATA.weeklyPlan)),
@@ -811,6 +925,8 @@ function loadState(){
     deletedPrograms: [], // clés de programmes masqués (supprimés par l'utilisateur, restaurables)
     logs: {} // { "YYYY-MM-DD": { programKey, note, locked, extraPrograms:[], substitutions:{}, supplements:{}, exercises:{id:{poids,reps,rpe,done}} } }
   };
+  migrateProgramsData(fresh);
+  return fresh;
 }
 
 // Programmes réellement affichables : présents dans les données ET non supprimés par l'utilisateur
@@ -858,7 +974,25 @@ function migrateProgramsData(parsed){
     const missing = seedPf.exercises.filter(ex=> ex.id.startsWith("rf_pj"));
     pf.exercises.push(...JSON.parse(JSON.stringify(missing)));
   }
+
+  // Programme 8 semaines (déc. 2026) : on bascule une seule fois le planning de la semaine.
+  // L'ancien planning est gardé dans weeklyPlanAvantP8 ; les jours restent modifiables dans l'onglet Semaine.
+  if(!parsed.p8PlanApplied){
+    if(parsed.weeklyPlan) parsed.weeklyPlanAvantP8 = JSON.parse(JSON.stringify(parsed.weeklyPlan));
+    parsed.weeklyPlan = JSON.parse(JSON.stringify(P8_WEEKLY_PLAN));
+    parsed.p8PlanApplied = true;
+  }
 }
+
+const P8_WEEKLY_PLAN = [
+  { day: "Lundi",    program: "p8_ext",  location: "Maison", duration: "60 min" },
+  { day: "Mardi",    program: "p8_tech", location: "Maison", duration: "25 min" },
+  { day: "Mercredi", program: null,      location: "Repos",  duration: "cardio facile 30-40 min (facultatif)" },
+  { day: "Jeudi",    program: "p8_int",  location: "Maison", duration: "60 min" },
+  { day: "Vendredi", program: "p8_tech", location: "Maison", duration: "25 min" },
+  { day: "Samedi",   program: "p8_exp",  location: "Maison", duration: "60 min" },
+  { day: "Dimanche", program: null,      location: "Repos",  duration: "mobilité du matin uniquement" }
+];
 
 function saveState(){
   try{
@@ -1253,7 +1387,7 @@ function renderToday(app){
     ` : `
       <div class="field-row" style="margin-top:10px;">
         <label>Programme prévu / effectué</label>
-        <select id="todayProgSelect">${programOptions(log.programKey)}</select>
+        <select id="todayProgSelect">${(planEntry && !planEntry.program) ? `<option value="" ${log.programKey ? "" : "selected"}>Repos (aucune séance)</option>` : ""}${programOptions(log.programKey)}</select>
       </div>
     `}
   </div>`;
@@ -1330,7 +1464,7 @@ function renderToday(app){
   }
 
   document.getElementById("todayProgSelect").addEventListener("change", (e)=>{
-    log.programKey = e.target.value;
+    log.programKey = e.target.value || null;
     saveState();
     render();
   });
