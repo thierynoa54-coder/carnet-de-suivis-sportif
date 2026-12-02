@@ -793,8 +793,8 @@ const SEED_DATA = {
 };
 
 const PROGRAM_ORDER = ["p8_ext","p8_int","p8_exp","p8_tech","p8_mob","p8_tests","A","B","C1","C2","D","E","points_faibles","prep_tractions","prep_dips","cardio_flash","mobilite"];
-const MAIN_PROGRAM_ORDER = ["p8_ext","p8_int","p8_exp","p8_tech","p8_mob","p8_tests","A","B","C1","C2","D","E","points_faibles"];
-const SUB_PROGRAM_KEYS = ["prep_tractions","prep_dips","cardio_flash","mobilite"];
+const MAIN_PROGRAM_ORDER = ["p8_ext","p8_int","p8_exp","p8_tech","p8_tests","A","B","C1","C2","D","E","points_faibles"];
+const SUB_PROGRAM_KEYS = ["p8_mob","prep_tractions","prep_dips","cardio_flash","mobilite"];
 
 // Groupes musculaires suivis pour le suivi de régularité (section "Corps")
 const MUSCLE_GROUPS = ["cou","epaules","poitrine","dos","bras","avant_bras","abdos","fessiers","jambes","mollets"];
@@ -982,7 +982,19 @@ function migrateProgramsData(parsed){
     parsed.weeklyPlan = JSON.parse(JSON.stringify(P8_WEEKLY_PLAN));
     parsed.p8PlanApplied = true;
   }
+
+  // Anciens programmes masqués une seule fois (déc. 2026) : ils passent dans « Programmes supprimés »
+  // (Réglages), restent dans les données pour le Journal et peuvent être restaurés.
+  if(!parsed.p8OldHidden){
+    if(!parsed.deletedPrograms) parsed.deletedPrograms = [];
+    P8_OLD_PROGRAMS.forEach(k=>{
+      if(parsed.programs[k] && !parsed.deletedPrograms.includes(k)) parsed.deletedPrograms.push(k);
+    });
+    parsed.p8OldHidden = true;
+  }
 }
+
+const P8_OLD_PROGRAMS = ["A","B","C1","C2","D","E","points_faibles","prep_tractions","prep_dips","cardio_flash","mobilite"];
 
 const P8_WEEKLY_PLAN = [
   { day: "Lundi",    program: "p8_ext",  location: "Maison", duration: "60 min" },
