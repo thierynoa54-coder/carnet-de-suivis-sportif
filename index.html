@@ -151,6 +151,17 @@ h1,h2,h3{margin:0; font-family:var(--sans);}
 .exo-log input:focus{ outline:none; border-color:var(--accent); }
 .exo-log label{font-size:10px; color:var(--ink-soft); display:block; margin-bottom:3px; text-transform:uppercase; letter-spacing:.05em; font-weight:600;}
 .exo-log .field{display:flex; flex-direction:column;}
+/* Type de saisie des reps : global / par côté / temps / temps par côté */
+.reps-mode{display:flex; flex-wrap:wrap; gap:5px; margin-top:12px;}
+.reps-mode-btn{
+  font-family:var(--sans); font-size:11px; font-weight:600; color:var(--ink-soft);
+  background:#fff; border:1px solid var(--line); border-radius:999px; padding:5px 10px;
+  min-height:30px; cursor:pointer; transition:all .15s var(--ease);
+}
+.reps-mode-btn.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.reps-mode + .exo-log{ margin-top:8px; }
+.reps-hint{font-size:11px; color:var(--accent-dark); font-family:var(--mono); margin-top:5px;}
+.reps-hint[hidden]{display:none;}
 .check-btn{
   width:38px; height:38px; border-radius:50%; border:1.5px solid var(--line); background:#fff;
   font-size:16px; color:var(--line); flex-shrink:0; margin-left:auto; align-self:flex-end;
@@ -1123,30 +1134,132 @@ function parseRestSeconds(restStr){
 }
 const SECONDS_PER_REP = 2.6; // hypothèse moyenne (phase concentrique + excentrique)
 
-// Estime les calories d'un exercice. Si l'exercice est chronométré (round, gainage, etc.),
-// on utilise la durée prévue par le programme (fiable). S'il se compte en répétitions,
-// on utilise en priorité les répétitions RÉELLEMENT notées par l'utilisateur (fiable) ;
-// à défaut, une moyenne du programme (moins fiable, purement indicative).
+// ---------- Type de saisie des répétitions ----------
+// Chaque exercice noté se saisit d'une de ces 4 façons (exLog.repsMode) :
+//   "reps"       → reps global : nombre total (exercice bilatéral, ou les 2 côtés additionnés)
+//   "cote"       → reps par côté : chaque côté fait ce nombre (fentes, rowing unilatéral...)
+//   "temps"      → durée en secondes (accepte aussi 1:30 ou 3 min)
+//   "temps_cote" → durée par côté (planche latérale...)
+// Le mode est enregistré dès qu'on tape une valeur ou qu'on choisit un mode.
+// Séances notées avant cette option (pas de repsMode) : la valeur est lue comme un total, comme avant.
+const REPS_MODES = [
+  { key:"reps",       chip:"Global",     label:"Reps",      placeholder:"reps", time:false, perSide:false },
+  { key:"cote",       chip:"Par côté",   label:"Reps/côté", placeholder:"reps", time:false, perSide:true },
+  { key:"temps",      chip:"Temps",      label:"Secondes",  placeholder:"sec",  time:true,  perSide:false },
+  { key:"temps_cote", chip:"Temps/côté", label:"Sec/côté",  placeholder:"sec",  time:true,  perSide:true }
+];
+function getRepsModeDef(key){
+  return REPS_MODES.find(m=>m.key===key) || REPS_MODES[0];
+}
+// Le programme indique-t-il un travail par côté ? ("10/côté", "3 x 12/jambe", "3 cercles/sens", "(chaque sens)"...)
+function isPerSideSets(setsStr){
+  return /\/\s*(côté|cote|jambe|bras|main|sens)|\b(chaque|par)\s+(côté|cote|sens|jambe|bras)|\(chaque\)/i.test(setsStr||"");
+}
+// Mode proposé par défaut d'après le texte "sets" du programme
+function defaultRepsModeForExercise(ex){
+  const sets = ex ? ex.sets : "";
+  const perSide = isPerSideSets(sets);
+  if(classifyExercise(sets).type === "duration") return perSide ? "temps_cote" : "temps";
+  return perSide ? "cote" : "reps";
+}
+// Mode effectif d'une saisie : celui enregistré ; sinon "reps" si une ancienne valeur est déjà notée
+// (avant cette option, tout se saisissait en reps global) ; sinon le mode proposé par le programme.
+function getRepsMode(ex, exLog){
+  if(exLog && exLog.repsMode && REPS_MODES.some(m=>m.key===exLog.repsMode)) return exLog.repsMode;
+  if(exLog && String(exLog.reps||"").trim() !== "") return "reps";
+  return defaultRepsModeForExercise(ex);
+}
+// Convertit une durée saisie en secondes : "45", "45 s", "1:30", "1'30", "3 min", "1m30", "1,5 min". 0 si illisible.
+function parseDurationSeconds(str){
+  if(str===null || str===undefined) return 0;
+  const s = String(str).trim().toLowerCase().replace(",", ".");
+  if(!s) return 0;
+  let m = s.match(/^(\d+)\s*[:'’]\s*(\d{1,2})\s*(?:"|s|sec)?$/);
+  if(m) return parseInt(m[1])*60 + parseInt(m[2]);
+  m = s.match(/^(\d+(?:\.\d+)?)\s*(?:min|mn|m)\s*(?:(\d{1,2})\s*(?:s|sec)?)?$/);
+  if(m) return Math.round(parseFloat(m[1])*60 + (m[2] ? parseInt(m[2]) : 0));
+  m = s.match(/^(\d+(?:\.\d+)?)\s*(?:s|sec|secondes?|")?$/);
+  if(m) return Math.round(parseFloat(m[1]));
+  return 0;
+}
+function formatDuration(sec){
+  if(sec < 60) return `${sec} s`;
+  const m = Math.floor(sec/60), r = sec%60;
+  return r ? `${m} min ${String(r).padStart(2,"0")}` : `${m} min`;
+}
+// Nombre saisi (ex. "10" ou "7,5") ; null si ce n'est pas un nombre simple ("8-10", "max"...)
+function parseRepsNumber(str){
+  const s = String(str===null || str===undefined ? "" : str).trim().replace(",", ".");
+  return /^\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null;
+}
+// Texte lisible d'une saisie, pour le journal et l'analyse IA :
+// "15 reps", "10 / côté (20 au total)", "45 s", "20 s / côté (40 s au total)".
+function formatLoggedReps(exLog){
+  const raw = exLog ? String(exLog.reps===null || exLog.reps===undefined ? "" : exLog.reps).trim() : "";
+  if(!raw) return "";
+  if(!exLog.repsMode) return raw; // ancienne saisie : affichée telle quelle
+  const def = getRepsModeDef(exLog.repsMode);
+  if(def.time){
+    const sec = parseDurationSeconds(raw);
+    if(!sec) return raw;
+    return def.perSide ? `${formatDuration(sec)} / côté (${formatDuration(sec*2)} au total)` : formatDuration(sec);
+  }
+  const n = parseRepsNumber(raw);
+  if(def.perSide) return n === null ? `${raw} / côté` : `${raw} / côté (${n*2} au total)`;
+  return n === null ? raw : `${raw} reps`;
+}
+// Petit texte d'aide sous la case de saisie, recalculé à chaque frappe
+function repsHintText(ex, exLog, modeKey){
+  const raw = String(exLog && exLog.reps!==undefined && exLog.reps!==null ? exLog.reps : "").trim();
+  const def = getRepsModeDef(modeKey);
+  if(!raw) return "";
+  if(def.time){
+    const sec = parseDurationSeconds(raw);
+    if(!sec) return "⚠ Format : 45 (secondes), 1:30 ou 3 min";
+    return def.perSide ? `= ${formatDuration(sec)} par côté · ${formatDuration(sec*2)} au total` : `= ${formatDuration(sec)}`;
+  }
+  const n = parseRepsNumber(raw);
+  if(n === null) return "";
+  if(def.perSide) return `= ${n} par côté · ${n*2} au total`;
+  if(isPerSideSets(ex && ex.sets)) return `= total des 2 côtés (${n/2} par côté)`;
+  return "";
+}
+
+// Estime les calories d'un exercice. Si une durée réelle a été notée (mode Temps), on l'utilise.
+// Sinon, si l'exercice est chronométré (round, gainage, etc.), on utilise la durée prévue par
+// le programme (fiable). S'il se compte en répétitions, on utilise en priorité les répétitions
+// RÉELLEMENT notées (fiable ; doublées si saisies par côté) ; à défaut, une moyenne du programme
+// (moins fiable, purement indicative).
+// exLog : la saisie de l'exercice ({reps, repsMode, ...}) ou null.
 // Retourne { kcal, reliability: 'bonne'|'estimee' }
-function estimateExerciseKcal(ex, met, weightKg, loggedReps){
+function estimateExerciseKcal(ex, met, weightKg, exLog){
   const info = classifyExercise(ex.sets);
   const restSeconds = parseRestSeconds(ex.rest);
+  const loggedRaw = exLog ? exLog.reps : "";
+  // Mode pris en compte seulement s'il a été choisi : les anciennes saisies gardent leur calcul d'origine.
+  const modeDef = (exLog && exLog.repsMode) ? getRepsModeDef(exLog.repsMode) : null;
+  const sides = (modeDef && modeDef.perSide) ? 2 : 1;
+  const restTotal = Math.max(0, info.sets-1)*restSeconds;
   let totalSeconds, reliability;
 
-  if(info.type === "duration"){
-    totalSeconds = info.sets*info.perSetSeconds + Math.max(0, info.sets-1)*restSeconds;
+  const loggedSeconds = (modeDef && modeDef.time) ? parseDurationSeconds(loggedRaw) : 0;
+  if(loggedSeconds > 0){
+    totalSeconds = info.sets*loggedSeconds*sides + restTotal;
+    reliability = "bonne"; // durée réellement notée
+  } else if(info.type === "duration"){
+    totalSeconds = info.sets*info.perSetSeconds + restTotal;
     reliability = "bonne"; // durée fixée par le programme, peu d'incertitude
   } else {
-    const loggedNum = parseFloat(loggedReps);
+    const loggedNum = (modeDef && modeDef.time) ? 0 : parseFloat(loggedRaw);
     let repsPerSet;
     if(loggedNum && loggedNum > 0){
-      repsPerSet = loggedNum;
+      repsPerSet = loggedNum*sides;
       reliability = "bonne"; // basé sur ce que tu as réellement noté
     } else {
       repsPerSet = info.perSetReps || 8;
       reliability = "estimee"; // valeur moyenne par défaut, aucune répétition notée
     }
-    totalSeconds = info.sets*repsPerSet*SECONDS_PER_REP + Math.max(0, info.sets-1)*restSeconds;
+    totalSeconds = info.sets*repsPerSet*SECONDS_PER_REP + restTotal;
   }
 
   const hours = totalSeconds/3600;
@@ -1161,7 +1274,7 @@ function estimateSessionKcalDone(log, weightKg){
     const exLog = log.exercises ? log.exercises[ex.id] : null;
     if(exLog && exLog.done){
       anyCounted = true;
-      const r = estimateExerciseKcal(ex, met, weightKg, exLog.reps);
+      const r = estimateExerciseKcal(ex, met, weightKg, exLog);
       total += r.kcal;
       if(r.reliability === "estimee") anyEstimated = true;
     }
@@ -1594,12 +1707,13 @@ function renderReadOnlyExerciseRow(ex, log, weightKg, met){
   const exLog = log.exercises[ex.id] || {};
   let kcalStr = "";
   if(exLog.done){
-    const r = estimateExerciseKcal(ex, met, weightKg, exLog.reps);
+    const r = estimateExerciseKcal(ex, met, weightKg, exLog);
     kcalStr = ` · ≈ ${Math.round(r.kcal)} kcal${r.reliability==="estimee"?" (estim.)":""}`;
   }
+  const repsLabel = (exLog.repsMode && getRepsModeDef(exLog.repsMode).time) ? "Temps" : "Reps";
   return `<div class="exo">
     <div class="exo-head"><div class="exo-name">${escapeHtml(ex.name)}</div><div class="exo-set">${escapeHtml(ex.sets)}</div></div>
-    <div class="exo-desc">Poids : ${escapeHtml(exLog.poids||"—")} · Reps : ${escapeHtml(exLog.reps||"—")} · RPE : ${exLog.rpe||"—"}${exLog.done?" · ✓ validé":""}${kcalStr}</div>
+    <div class="exo-desc">Poids : ${escapeHtml(exLog.poids||"—")} · ${repsLabel} : ${escapeHtml(formatLoggedReps(exLog)||"—")} · RPE : ${exLog.rpe||"—"}${exLog.done?" · ✓ validé":""}${kcalStr}</div>
   </div>`;
 }
 
@@ -1726,21 +1840,29 @@ function renderProgramCard(prog, dateISO, withLog, log, progKey){
 function renderExercise(ex, dateISO, withLog, met, weightKg, subInfo, reorderInfo){
   let logHtml = "";
   let checked = false;
-  let loggedReps = null;
+  let exLogForKcal = null;
   if(withLog){
     const exLog = getExLog(dateISO, ex.id);
     checked = exLog.done;
-    loggedReps = exLog.reps;
+    exLogForKcal = exLog;
+    const modeKey = getRepsMode(ex, exLog);
+    const modeDef = getRepsModeDef(modeKey);
+    const hint = repsHintText(ex, exLog, modeKey);
+    const chipsHtml = REPS_MODES.map(m=>
+      `<button type="button" class="reps-mode-btn ${m.key===modeKey?"on":""}" data-mode="${m.key}" aria-pressed="${m.key===modeKey}">${m.chip}</button>`
+    ).join("");
     logHtml = `
+      <div class="reps-mode" role="group" aria-label="Type de saisie des répétitions" data-exid="${ex.id}">${chipsHtml}</div>
       <div class="exo-log" data-exid="${ex.id}">
-        <div class="field"><label>Poids</label><input type="text" inputmode="decimal" class="logPoids" value="${escapeHtml(exLog.poids)}" placeholder="kg"></div>
-        <div class="field"><label>Reps</label><input type="text" inputmode="numeric" class="logReps" value="${escapeHtml(exLog.reps)}" placeholder="reps"></div>
+        <div class="field"><label>Poids</label><input type="text" inputmode="decimal" class="logPoids" value="${escapeAttr(exLog.poids)}" placeholder="kg"></div>
+        <div class="field"><label class="logRepsLabel">${modeDef.label}</label><input type="text" inputmode="numeric" class="logReps" value="${escapeAttr(exLog.reps)}" placeholder="${modeDef.placeholder}"></div>
         <button class="check-btn ${checked?"on":""}" data-exid="${ex.id}">✓</button>
       </div>
+      <div class="reps-hint" ${hint?"":"hidden"}>${escapeHtml(hint)}</div>
       <div class="rpe-label">RPE (difficulté) <span class="rpe-value-badge" data-exid="${ex.id}">${exLog.rpe ? exLog.rpe : "—"}</span></div>
       <input type="range" class="rpe-slider ${exLog.rpe?"touched":""}" min="1" max="10" step="1" value="${exLog.rpe||5}" data-exid="${ex.id}">`;
   }
-  const kcalResult = (met && weightKg) ? estimateExerciseKcal(ex, met, weightKg, loggedReps) : null;
+  const kcalResult = (met && weightKg) ? estimateExerciseKcal(ex, met, weightKg, exLogForKcal) : null;
   const restText = ex.rest && ex.rest!=="—" ? `Récup : ${escapeHtml(ex.rest)}` : "";
   const kcalText = kcalResult ? `≈ ${Math.round(kcalResult.kcal)} kcal${kcalResult.reliability==="estimee"?" (estim.)":""}` : "";
   const restLine = [restText, kcalText].filter(Boolean).join(" · ");
@@ -1777,7 +1899,7 @@ function refreshExerciseKcalDisplay(dateISO, exId, rowEl){
   if(!found) return;
   const { ex, met } = found;
   const exLog = getExLog(dateISO, exId);
-  const kcalResult = estimateExerciseKcal(ex, met, getWeightKg(), exLog.reps);
+  const kcalResult = estimateExerciseKcal(ex, met, getWeightKg(), exLog);
   const restText = ex.rest && ex.rest!=="—" ? `Récup : ${ex.rest}` : "";
   const kcalText = `≈ ${Math.round(kcalResult.kcal)} kcal${kcalResult.reliability==="estimee"?" (estim.)":""}`;
   const restLine = [restText, kcalText].filter(Boolean).join(" · ");
@@ -1788,7 +1910,51 @@ function refreshExerciseKcalDisplay(dateISO, exId, rowEl){
   }
 }
 
+// Retrouve la définition (programme) d'un exercice de la séance, pour les textes d'aide
+function findSessionExercise(dateISO, exId){
+  const found = getSessionExercises(getLog(dateISO)).find(item => item.ex.id === exId);
+  return found ? found.ex : null;
+}
+
+// Met à jour le libellé, le placeholder, les puces et le texte d'aide de la saisie des reps
+function refreshRepsModeUI(dateISO, exId, exoEl){
+  if(!exoEl) return;
+  const exLog = getExLog(dateISO, exId);
+  const ex = findSessionExercise(dateISO, exId);
+  const modeKey = getRepsMode(ex, exLog);
+  const def = getRepsModeDef(modeKey);
+  exoEl.querySelectorAll(".reps-mode-btn").forEach(b=>{
+    const on = b.dataset.mode === modeKey;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  const label = exoEl.querySelector(".logRepsLabel");
+  if(label) label.textContent = def.label;
+  const input = exoEl.querySelector(".logReps");
+  if(input) input.placeholder = def.placeholder;
+  const hintEl = exoEl.querySelector(".reps-hint");
+  if(hintEl){
+    const hint = repsHintText(ex, exLog, modeKey);
+    hintEl.textContent = hint;
+    hintEl.hidden = !hint;
+  }
+}
+
 function bindExerciseLogInputs(dateISO){
+  document.querySelectorAll(".reps-mode[data-exid]").forEach(group=>{
+    const exId = group.dataset.exid;
+    group.querySelectorAll(".reps-mode-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        getExLog(dateISO, exId).repsMode = btn.dataset.mode;
+        saveState();
+        const exoEl = group.closest(".exo");
+        refreshRepsModeUI(dateISO, exId, exoEl);
+        const row = exoEl ? exoEl.querySelector(".exo-log") : null;
+        if(row) refreshExerciseKcalDisplay(dateISO, exId, row);
+        updateProgressRing(dateISO);
+      });
+    });
+  });
   document.querySelectorAll(".exo-log[data-exid]").forEach(row=>{
     const exId = row.dataset.exid;
     const poidsInput = row.querySelector(".logPoids");
@@ -1799,7 +1965,14 @@ function bindExerciseLogInputs(dateISO){
       getExLog(dateISO, exId).poids = e.target.value; saveState();
     });
     repsInput.addEventListener("input", (e)=>{
-      getExLog(dateISO, exId).reps = e.target.value; saveState();
+      const exLog = getExLog(dateISO, exId);
+      // Fige le mode affiché au moment de la saisie (sinon une valeur sans mode serait lue comme un total)
+      if(!exLog.repsMode){
+        const active = row.closest(".exo") && row.closest(".exo").querySelector(".reps-mode-btn.on");
+        exLog.repsMode = active ? active.dataset.mode : getRepsMode(findSessionExercise(dateISO, exId), exLog);
+      }
+      exLog.reps = e.target.value; saveState();
+      refreshRepsModeUI(dateISO, exId, row.closest(".exo"));
       refreshExerciseKcalDisplay(dateISO, exId, row);
       updateProgressRing(dateISO);
     });
@@ -2552,14 +2725,29 @@ function buildAnalysisPayload(){
   const weightLines = entries.map(e=>`${e.dateISO}: ${e.weight} kg`).join("\n") || "aucune pesée enregistrée";
 
   const dates = Object.keys(state.logs).sort((a,b)=>b.localeCompare(a)).slice(0, 25);
-  const sessionLines = dates.map(d=>{
+  const DETAILED_SESSIONS = 3; // détail exercice par exercice pour les plus récentes seulement (prompt court pour l'IA locale)
+  const sessionLines = dates.map((d, idx)=>{
     const log = state.logs[d];
     const prog = state.programs[log.programKey];
     const done = Object.values(log.exercises||{}).filter(e=>e.done).length;
     const rpes = Object.values(log.exercises||{}).filter(e=>e.done && e.rpe).map(e=>e.rpe);
     const avgRpe = rpes.length ? (rpes.reduce((a,b)=>a+b,0)/rpes.length).toFixed(1) : "—";
     const note = log.note ? ` | note: "${log.note}"` : "";
-    return `${d} — ${prog?prog.name:"?"} — ${done} exos faits, RPE moyen ${avgRpe}${note}`;
+    let line = `${d} — ${prog?prog.name:"?"} — ${done} exos faits, RPE moyen ${avgRpe}${note}`;
+    if(idx < DETAILED_SESSIONS){
+      const details = getSessionExercises(log).map(({ex})=>{
+        const e = (log.exercises||{})[ex.id];
+        if(!e || !e.done) return null;
+        const parts = [];
+        const reps = formatLoggedReps(e);
+        if(reps) parts.push(reps);
+        if(e.poids) parts.push(`${e.poids} kg`);
+        if(e.rpe) parts.push(`RPE ${e.rpe}`);
+        return `   · ${ex.name} (prévu ${ex.sets||"?"}) : ${parts.join(", ") || "fait"}`;
+      }).filter(Boolean);
+      if(details.length) line += "\n" + details.join("\n");
+    }
+    return line;
   }).join("\n");
 
   const stats = computeMuscleStats();
